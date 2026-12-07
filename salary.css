@@ -1,0 +1,173 @@
+/* ============================================================
+   SALARY.CSS  -  only for salary.html (loaded after style.css)
+============================================================ */
+:root {
+    --sal-daily: #f59e0b;
+    --sal-bills: #ef4444;
+    --sal-saved: #3b82f6;
+    --sal-left:  #10b981;
+    --sal-income:#4f46e5;
+}
+
+/* ---------- month switcher ---------- */
+.month-switch {
+    display: flex; align-items: center; background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+}
+.month-switch button {
+    border: 0; background: transparent; width: 40px; height: 40px; color: #4f46e5; transition: background .15s;
+}
+.month-switch button:hover { background: #eef0fb; }
+.month-switch input {
+    border: 0; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;
+    height: 40px; padding: 0 .6rem; font-weight: 600; color: #111827; background: #fff; outline: none; min-width: 150px;
+}
+
+/* ---------- hero ---------- */
+.sal-hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: #fff; border-radius: 20px; padding: 1.4rem 1.4rem 1.2rem; margin-bottom: 1.1rem;
+    box-shadow: 0 14px 34px rgba(79, 70, 229, .28);
+}
+.sal-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.sal-hero-label { font-size: .85rem; opacity: .85; font-weight: 600; letter-spacing: .02em; }
+.sal-hero-amount { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 800; line-height: 1.15; }
+.sal-hero-sub { font-size: .9rem; opacity: .9; margin-top: .2rem; }
+.sal-hero.negative { background: linear-gradient(135deg, #dc2626 0%, #f97316 100%); box-shadow: 0 14px 34px rgba(220, 38, 38, .25); }
+
+.sal-ring {
+    --p: 0;
+    width: 92px; height: 92px; border-radius: 50%; flex: 0 0 auto;
+    background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255,255,255,.25) 0);
+    display: grid; place-items: center; transition: background .4s;
+}
+.sal-ring > div {
+    width: 72px; height: 72px; border-radius: 50%; background: #5b45e0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+}
+.sal-hero.negative .sal-ring > div { background: #e5431f; }
+.sal-ring strong { font-size: 1.1rem; }
+.sal-ring small { font-size: .65rem; opacity: .85; }
+
+.sal-split {
+    display: flex; height: 14px; border-radius: 99px; overflow: hidden;
+    background: rgba(255,255,255,.22); margin-top: 1.1rem;
+}
+.sal-split span { display: block; height: 100%; transition: width .5s ease; }
+.sal-split .s-daily { background: var(--sal-daily); }
+.sal-split .s-bills { background: var(--sal-bills); }
+.sal-split .s-saved { background: var(--sal-saved); }
+.sal-split .s-left  { background: var(--sal-left); }
+
+.sal-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; margin-top: .7rem; }
+.sal-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.card-x .sal-legend { color: #4b5563; margin-top: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.d-daily { background: var(--sal-daily); } .d-bills { background: var(--sal-bills); }
+.d-saved { background: var(--sal-saved); } .d-left  { background: var(--sal-left); }
+.d-income { background: var(--sal-income); } .d-spent { background: #f97316; }
+
+/* ---------- breakdown ---------- */
+.brk-row { margin-bottom: .95rem; }
+.brk-top { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; font-size: .93rem; }
+.brk-top small { color: #6b7280; font-weight: 500; }
+.brk-track { height: 9px; background: #eef0f4; border-radius: 99px; overflow: hidden; margin-top: .35rem; }
+.brk-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+
+/* ---------- outflow list ---------- */
+.out-item {
+    display: flex; align-items: center; gap: .8rem; padding: .7rem .2rem; border-bottom: 1px dashed #e5e7eb;
+}
+.out-item:last-child { border-bottom: 0; }
+.out-icon {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto;
+    background: #fee2e2; color: #dc2626;
+}
+.out-icon.saving { background: #dbeafe; color: #2563eb; }
+.out-body { flex: 1; min-width: 0; }
+.out-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.out-meta { font-size: .78rem; color: #6b7280; }
+.out-amt { font-weight: 800; white-space: nowrap; }
+.out-actions { display: flex; gap: .25rem; }
+.out-actions button {
+    border: 0; background: #f3f4f6; width: 32px; height: 32px; border-radius: 9px; color: #4b5563;
+}
+.out-actions button:hover { background: #e0e7ff; color: #4f46e5; }
+.out-actions button.del:hover { background: #fee2e2; color: #dc2626; }
+
+.sal-empty { text-align: center; color: #9ca3af; padding: 1.4rem .5rem; }
+.sal-empty i { font-size: 1.7rem; display: block; margin-bottom: .4rem; }
+
+/* ---------- month on month chart ---------- */
+.sal-chart { display: flex; align-items: flex-end; gap: .5rem; height: 230px; padding-top: 1rem; overflow-x: auto; }
+.sal-col { flex: 1 1 0; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; cursor: pointer; }
+.sal-bars { display: flex; align-items: flex-end; gap: 3px; height: 180px; }
+.sal-bar { width: 14px; border-radius: 6px 6px 0 0; min-height: 3px; animation: salGrow .6s ease both; }
+.sal-bar.income { background: var(--sal-income); }
+.sal-bar.spent  { background: #f97316; }
+.sal-col.active .sal-bar.income { background: #312e81; }
+.sal-label { font-size: .75rem; color: #6b7280; margin-top: .4rem; font-weight: 600; }
+.sal-col.active .sal-label { color: #4f46e5; }
+@keyframes salGrow { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+
+/* ---------- history table ---------- */
+.row-click { cursor: pointer; }
+.pos { color: #059669; font-weight: 700; }
+.neg { color: #dc2626; font-weight: 700; }
+.pct-pill { display: inline-block; padding: .15rem .55rem; border-radius: 99px; font-size: .78rem; font-weight: 700; background: #e0e7ff; color: #4338ca; }
+.pct-pill.high { background: #fee2e2; color: #b91c1c; }
+.pct-pill.mid  { background: #fef3c7; color: #b45309; }
+.pct-pill.low  { background: #d1fae5; color: #047857; }
+
+@media (max-width: 575.98px) {
+    .month-switch input { min-width: 128px; }
+    .sal-ring { width: 76px; height: 76px; }
+    .sal-ring > div { width: 58px; height: 58px; }
+    .sal-ring strong { font-size: .95rem; }
+    .sal-bar { width: 10px; }
+}
+
+/* ---------- balance calculation card ---------- */
+.calc-rows { border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+.calc-row { display: flex; justify-content: space-between; gap: .6rem; padding: .6rem .9rem; border-bottom: 1px solid #f1f2f6; font-size: .93rem; }
+.calc-row:last-child { border-bottom: 0; }
+.calc-row span { color: #4b5563; }
+.calc-row.total { background: #eef0fb; font-weight: 700; }
+.calc-row.total span { color: #3730a3; }
+.calc-row.minus b { color: #dc2626; }
+.calc-row.minus b::before { content: "− "; }
+.calc-row.final { background: #ecfdf5; font-size: 1.05rem; font-weight: 800; }
+.calc-row.final.negative { background: #fef2f2; }
+.calc-row.final.negative b { color: #dc2626; }
+.calc-row.final b { color: #047857; }
+.carry-switch .form-check-input { cursor: pointer; }
+
+/* ---------- bills & savings TABLE (stays a table on mobile, scrolls sideways) ---------- */
+.sal-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e5e7eb; border-radius: 14px; }
+.sal-table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: .9rem; }
+.sal-table th {
+    background: #f5f6fb; color: #4b5563; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em;
+    padding: .65rem .7rem; white-space: nowrap; border-bottom: 1px solid #e5e7eb;
+}
+.sal-table td { padding: .65rem .7rem; border-bottom: 1px solid #f1f2f6; vertical-align: middle; }
+.sal-table tbody tr:hover { background: #fafaff; }
+.sal-table tfoot td { background: #f5f6fb; font-weight: 800; border-bottom: 0; }
+.sal-table .t-title { font-weight: 700; min-width: 130px; }
+.sal-table .t-note { font-size: .76rem; color: #6b7280; }
+.sal-table .nowrap { white-space: nowrap; }
+.sal-table .amt { font-weight: 800; white-space: nowrap; }
+.cat-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 99px; font-size: .78rem; font-weight: 600; background: #fee2e2; color: #b91c1c; white-space: nowrap; }
+.cat-chip.saving { background: #dbeafe; color: #1d4ed8; }
+.sal-table .acts { display: inline-flex; gap: .25rem; }
+.sal-table .acts button { border: 0; background: #f3f4f6; width: 30px; height: 30px; border-radius: 8px; color: #4b5563; }
+.sal-table .acts button:hover { background: #e0e7ff; color: #4f46e5; }
+.sal-table .acts button.del:hover { background: #fee2e2; color: #dc2626; }
+.sal-table-empty { text-align: center; color: #9ca3af; padding: 1.4rem .5rem !important; }
+    
+/* ---------- "already in daily expenses" ---------- */
+.in-daily-box { display: flex; gap: .65rem; align-items: flex-start; background: #f5f6fb; border: 1px dashed #c7cdf0; border-radius: 12px; padding: .7rem .8rem; cursor: pointer; margin: 0; }
+.in-daily-box input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: #4f46e5; cursor: pointer; }
+.in-daily-box small { color: #6b7280; }
+.calc-row.info { background: #fafafa; font-size: .84rem; font-style: italic; }
+.calc-row.info b { color: #6b7280; }
+.sal-table .in-daily-cb { width: 18px; height: 18px; accent-color: #4f46e5; cursor: pointer; }

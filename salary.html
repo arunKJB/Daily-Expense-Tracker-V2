@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Salary | Daily Expense Tracker</title>
+    <link rel="icon" type="image/png" href="https://i.pinimg.com/736x/ff/e5/c8/ffe5c8bfff56af5eb39a3f13dd4bde26.jpg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="salary.css">
+</head>
+<body data-page="salary">
+
+<!-- PAGE LOADER (hidden automatically by common.js when the page is ready) -->
+<div id="pageLoader" role="status" aria-live="polite" aria-label="Loading">
+    <div class="loader-ring"><div class="loader-badge"><i class="fa-solid fa-indian-rupee-sign"></i></div></div>
+    <div class="loader-text">Loading<span class="loader-dots"><span>.</span><span>.</span><span>.</span></span></div>
+</div>
+
+<main class="container main-container">
+
+    <!-- HEADER + MONTH SWITCHER -->
+    <div class="page-head">
+        <div>
+            <h1>Salary Tracker</h1>
+            <p>Add your monthly salary and see where it goes</p>
+        </div>
+        <div class="actions">
+            <button type="button" class="btn btn-soft" id="hideBtn" title="Hide / show amounts">
+                <i class="fa-regular fa-eye" id="hideIcon"></i>
+            </button>
+            <div class="month-switch">
+                <button type="button" id="prevMonthBtn" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                <input type="month" id="monthPicker" aria-label="Select month">
+                <button type="button" id="nextMonthBtn" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETUP NOTICE -->
+    <div class="alert alert-warning d-none" id="setupNotice">
+        <b><i class="fa-solid fa-database me-1"></i> One-time setup needed.</b>
+        Open Supabase &rarr; SQL Editor, run the file <code>salary-setup.sql</code> (run it again if you ran it before &mdash; it adds a new column), then refresh this page.
+    </div>
+
+    <!-- HERO : INCOME + SPLIT BAR -->
+    <div class="sal-hero">
+        <div class="sal-hero-top">
+            <div>
+                <div class="sal-hero-label">Money left this month</div>
+                <div class="sal-hero-amount" id="heroLeft">₹0</div>
+                <div class="sal-hero-sub" id="heroSub">Add your salary to get started</div>
+            </div>
+            <div class="sal-ring" id="heroRing" style="--p:0">
+                <div><strong id="heroPct">0%</strong><small>spent</small></div>
+            </div>
+        </div>
+
+        <div class="sal-split" id="splitBar" aria-hidden="true"></div>
+        <div class="sal-legend">
+            <span><i class="dot d-daily"></i>Daily expenses</span>
+            <span><i class="dot d-bills"></i>Bills &amp; EMI</span>
+            <span><i class="dot d-saved"></i>Savings</span>
+            <span><i class="dot d-left"></i>Left</span>
+        </div>
+    </div>
+
+    <!-- BALANCE CALCULATION -->
+    <div class="card-x sal-calc" style="margin-top:0;margin-bottom:1.1rem">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h4 class="card-title mb-0"><i class="fa-solid fa-calculator"></i> Balance calculation</h4>
+            <label class="form-check form-switch mb-0 carry-switch">
+                <input class="form-check-input" type="checkbox" id="carryToggle" checked>
+                <span class="form-check-label small fw-semibold">Carry forward previous balance</span>
+            </label>
+        </div>
+        <div class="calc-rows">
+            <div class="calc-row"><span>Salary</span><b id="cSalary">₹0.00</b></div>
+            <div class="calc-row"><span>Bonus / other income</span><b id="cOther">₹0.00</b></div>
+            <div class="calc-row" id="cCarryRow"><span>Balance brought forward</span><b id="cCarry">₹0.00</b></div>
+            <div class="calc-row total"><span>Total available</span><b id="cAvail">₹0.00</b></div>
+            <div class="calc-row minus"><span>Daily expenses</span><b id="cDaily">₹0.00</b></div>
+            <div class="calc-row minus"><span>Bills &amp; EMI</span><b id="cBills">₹0.00</b></div>
+            <div class="calc-row minus"><span>Savings</span><b id="cSaved">₹0.00</b></div>
+            <div class="calc-row info" id="cInfoRow"><span>Bills already inside daily expenses (not deducted again)</span><b id="cInfo">₹0.00</b></div>
+            <div class="calc-row final"><span>Balance left</span><b id="cLeft">₹0.00</b></div>
+        </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+        <div class="col"><div class="stat"><div class="stat-icon green"><i class="fa-solid fa-wallet"></i></div>
+            <div><span>Total income</span><h4 id="stIncome">₹0.00</h4></div></div></div>
+        <div class="col"><div class="stat"><div class="stat-icon orange"><i class="fa-solid fa-cart-shopping"></i></div>
+            <div><span>Daily expenses</span><h4 id="stDaily">₹0.00</h4></div></div></div>
+        <div class="col"><div class="stat"><div class="stat-icon red"><i class="fa-solid fa-file-invoice"></i></div>
+            <div><span>Bills &amp; EMI</span><h4 id="stBills">₹0.00</h4></div></div></div>
+        <div class="col"><div class="stat"><div class="stat-icon blue"><i class="fa-solid fa-piggy-bank"></i></div>
+            <div><span>Savings</span><h4 id="stSaved">₹0.00</h4></div></div></div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ============ LEFT : FORMS ============ -->
+        <div class="col-12 col-lg-5">
+
+            <!-- SALARY FORM -->
+            <div class="card-x" style="margin-top:0">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h4 class="card-title"><i class="fa-solid fa-money-bill-wave"></i> Salary for <span id="salMonthName">-</span></h4>
+                        <p class="card-sub">Enter once per month. Saving again updates it.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm" id="copyPrevBtn" title="Use last month's salary">
+                        <i class="fa-regular fa-copy me-1"></i>Same as last month
+                    </button>
+                </div>
+
+                <form id="salaryForm" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="salaryAmount">Salary (₹) <span class="required-star">*</span></label>
+                            <div class="amount-input"><span>₹</span>
+                                <input type="number" id="salaryAmount" class="form-control" placeholder="0.00" min="0" step="0.01" inputmode="decimal"></div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="otherIncome">Bonus / other income</label>
+                            <div class="amount-input"><span>₹</span>
+                                <input type="number" id="otherIncome" class="form-control" placeholder="0.00" min="0" step="0.01" inputmode="decimal"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="salaryNote">Note (optional)</label>
+                            <input type="text" id="salaryNote" class="form-control" maxlength="200" placeholder="Example: Incentive included">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary btn-lg-x flex-grow-1" id="saveSalaryBtn">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save salary
+                        </button>
+                        <button type="button" class="btn btn-soft btn-lg-x d-none" id="deleteSalaryBtn" title="Delete this month's salary">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- OUTFLOW FORM -->
+            <div class="card-x">
+                <h4 class="card-title"><i class="fa-solid fa-arrow-trend-down"></i> <span id="outFormTitle">Add money going out</span></h4>
+                <p class="card-sub">Rent, EMI, bills, savings... Daily expenses come automatically from your Add Expense page.</p>
+
+                <form id="outForm" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="outTitle">What is it? <span class="required-star">*</span></label>
+                            <input type="text" id="outTitle" class="form-control" maxlength="100" placeholder="Example: House rent">
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="outCategory">Category</label>
+                            <select id="outCategory" class="form-select"></select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="outAmount">Amount (₹) <span class="required-star">*</span></label>
+                            <div class="amount-input"><span>₹</span>
+                                <input type="number" id="outAmount" class="form-control" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal"></div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="outDate">Paid on</label>
+                            <input type="date" id="outDate" class="form-control">
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="outNote">Note (optional)</label>
+                            <input type="text" id="outNote" class="form-control" maxlength="200">
+                        </div>
+                        <div class="col-12">
+                            <label class="in-daily-box">
+                                <input type="checkbox" id="outInDaily">
+                                <span><b>Already added in my daily expenses</b><br>
+                                <small>Tick this if you also entered it on the Add Expense page. It will then NOT be deducted a second time.</small></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary btn-lg-x flex-grow-1" id="saveOutBtn">
+                            <i class="fa-solid fa-plus me-1"></i> Add
+                        </button>
+                        <button type="button" class="btn btn-soft btn-lg-x d-none" id="cancelEditBtn">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============ RIGHT : DETAILS ============ -->
+        <div class="col-12 col-lg-7">
+
+            <!-- WHERE DID IT GO -->
+            <div class="card-x" style="margin-top:0">
+                <h4 class="card-title"><i class="fa-solid fa-chart-pie"></i> Where your salary went</h4>
+                <p class="card-sub" id="breakSub">Share of this month's income</p>
+                <div id="breakdown"></div>
+            </div>
+
+            <!-- OUTFLOW LIST -->
+            <div class="card-x">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="card-title mb-0"><i class="fa-solid fa-list-check"></i> Bills &amp; savings</h4>
+                    <span class="tag" id="outCount">0 items</span>
+                </div>
+                <div class="sal-table-wrap">
+                    <table class="sal-table">
+                        <thead><tr>
+                            <th style="width:36px">#</th><th>Details</th><th>Category</th><th>Date</th>
+                            <th class="text-end">Amount</th><th class="text-center" title="Tick if this is already part of your daily expenses">In daily?</th><th class="text-center">Action</th>
+                        </tr></thead>
+                        <tbody id="outBody"></tbody>
+                        <tfoot><tr><td colspan="4" class="text-end">Total</td><td class="text-end" id="outTotal">₹0.00</td><td colspan="2"></td></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MONTH ON MONTH CHART -->
+            <div class="card-x">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <h4 class="card-title"><i class="fa-solid fa-chart-column"></i> Month on month</h4>
+                        <p class="card-sub">Income vs total spent</p>
+                    </div>
+                    <div class="seg" id="spanSeg">
+                        <button type="button" data-span="6" class="active">6 months</button>
+                        <button type="button" data-span="12">12 months</button>
+                    </div>
+                </div>
+                <div class="sal-legend mb-2">
+                    <span><i class="dot d-income"></i>Income</span>
+                    <span><i class="dot d-spent"></i>Spent (daily + bills)</span>
+                </div>
+                <div id="momChart" class="sal-chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="table-card mt-4">
+        <div class="table-card-head">
+            <div><h3><i class="fa-solid fa-table text-primary me-2"></i>Salary History</h3><p>Tap a month to open it</p></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table responsive-table table-hover align-middle">
+                <thead><tr>
+                    <th>Month</th><th>Income</th><th>Brought forward</th><th>Daily expenses</th><th>Bills &amp; EMI</th><th>Savings</th><th>Balance</th><th>Spent %</th>
+                </tr></thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script src="salary.js"></script>
+</body>
+</html>
