@@ -23,7 +23,7 @@ function esc(value) {
 }
 function money(n) {
     return "₹" + Number(n || 0).toLocaleString("en-IN", {
-        minimumFractionDigits: 2, maximumFractionDigits: 2
+        minimumFractionDigits: 0, maximumFractionDigits: 2
     });
 }
 function pad(n) { return String(n).padStart(2, "0"); }
