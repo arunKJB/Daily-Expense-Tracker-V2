@@ -662,7 +662,7 @@ button {
 ============================================================ */
 
 .stat {
-    display: flex;
+    display: block;
     align-items: center;
 
     gap: 14px;
