@@ -2887,3 +2887,88 @@ body > :first-child {
 
     }
 }
+
+/* ============================================================
+   EXPENSE TABLE - real table on every screen size
+   (mobile scrolls sideways instead of turning into cards)
+============================================================ */
+.expense-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-top: 1px solid #e6e8f4;
+}
+
+#expenseTable {
+    width: 100%;
+    min-width: 980px;            /* keeps columns readable; scrolls on phones */
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* header */
+#expenseTable thead th {
+    background: #f4f5fc;
+    color: #5b6280;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: .75rem .85rem;
+    border-bottom: 1px solid #e6e8f4;
+}
+
+/* body */
+#expenseTable tbody td {
+    padding: .7rem .85rem;
+    font-size: .88rem;
+    white-space: nowrap;
+    vertical-align: middle;
+    border-bottom: 1px solid #eef0f8;
+}
+#expenseTable tbody tr:last-child td { border-bottom: 0; }
+
+/* long text can wrap */
+#expenseTable .description-cell {
+    white-space: normal;
+    min-width: 170px;
+    max-width: 260px;
+    word-break: break-word;
+}
+
+/* amount column */
+#expenseTable .amount-cell {
+    font-weight: 700;
+    text-align: right;
+}
+
+/* action buttons stay side by side */
+#expenseTable .action-cell { white-space: nowrap; }
+#expenseTable .action-cell .btn { margin: 0 2px; }
+
+/* footer totals */
+#expenseTable tfoot td {
+    background: #f4f5fc;
+    font-weight: 700;
+    font-size: .88rem;
+    padding: .75rem .85rem;
+    white-space: nowrap;
+    border-top: 1px solid #e6e8f4;
+    border-bottom: 0;
+}
+
+/* make sure no old "card" rules can break the table on phones */
+@media (max-width: 767.98px) {
+    #expenseTable            { display: table; }
+    #expenseTable thead      { display: table-header-group; }
+    #expenseTable tbody      { display: table-row-group; }
+    #expenseTable tfoot      { display: table-footer-group; }
+    #expenseTable tr         { display: table-row; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+    #expenseTable th,
+    #expenseTable td         { display: table-cell; width: auto; }
+    #expenseTable td::before { content: none !important; }
+
+    #expenseTable tbody td   { padding: .6rem .7rem; font-size: .82rem; }
+    #expenseTable thead th   { padding: .65rem .7rem; font-size: .68rem; }
+}
