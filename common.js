@@ -140,7 +140,8 @@ const NAV_ITEMS = [
     { page: "index",     href: "index.html",           icon: "fa-circle-plus",         label: "Add Expense",     short: "Add" },
     { page: "expense",   href: "expense.html",         icon: "fa-table-list",          label: "View Expenses",   short: "Expenses" },
     { page: "dashboard", href: "dashboard.html",       icon: "fa-chart-column",        label: "Dashboard",       short: "Dashboard" },
-    { page: "shared",    href: "shared-expenses.html", icon: "fa-hand-holding-dollar", label: "Shared Expenses", short: "Shared" }
+    { page: "shared",    href: "shared-expenses.html", icon: "fa-hand-holding-dollar", label: "Shared Expenses", short: "Shared" },
+    { page: "salary",    href: "salary.html",          icon: "fa-wallet",              label: "Salary",          short: "Salary" }
 ];
 
 function renderNavbar(profile) {
